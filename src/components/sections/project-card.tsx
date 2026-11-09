@@ -7,28 +7,41 @@ import type { ProjectCardData } from "@/lib/data/projects";
 // Il browser scarica un'immagine circa il doppio della card: gli screenshot,
 // pieni di testo piccolo, restano nitidi anche ridotti (e sugli schermi retina)
 const IMAGE_SIZES = "(min-width: 1024px) 736px, (min-width: 640px) 100vw, 200vw";
+// Card larga (2 colonne da lg, immagine a sinistra ~58%)
+const IMAGE_SIZES_WIDE = "(min-width: 1024px) 860px, (min-width: 640px) 100vw, 200vw";
 
 export function ProjectCard({
   project,
   activeTech,
   onOpenImage,
+  wide = false,
 }: {
   project: ProjectCardData;
   activeTech: string | null;
   onOpenImage?: () => void;
+  /** Da lg: occupa 2 colonne con immagine a sinistra e testo a destra */
+  wide?: boolean;
 }) {
   const meta = [project.client, project.year].filter(Boolean).join(" · ");
 
   return (
-    <article className="spotlight group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <article
+      className={`spotlight group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        wide ? "lg:flex-row" : ""
+      }`}
+    >
       {/* Copertina: contenitore con proporzioni fisse → nessun layout shift */}
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-background">
+      <div
+        className={`relative aspect-[16/10] overflow-hidden border-b border-border bg-background ${
+          wide ? "lg:aspect-auto lg:min-h-80 lg:w-[58%] lg:shrink-0 lg:border-r lg:border-b-0" : ""
+        }`}
+      >
         {project.cover ? (
           <Image
             src={project.cover.src}
             alt={project.cover.alt}
             fill
-            sizes={IMAGE_SIZES}
+            sizes={wide ? IMAGE_SIZES_WIDE : IMAGE_SIZES}
             quality={90}
             placeholder={project.cover.blurDataURL ? "blur" : "empty"}
             blurDataURL={project.cover.blurDataURL ?? undefined}
@@ -64,10 +77,14 @@ export function ProjectCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className={`flex flex-1 flex-col p-5 ${wide ? "lg:p-7" : ""}`}>
         {meta && <p className="font-mono text-xs text-muted">{meta}</p>}
 
-        <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-foreground">
+        <h3
+          className={`mt-1.5 text-lg font-semibold tracking-tight text-foreground ${
+            wide ? "lg:text-2xl" : ""
+          }`}
+        >
           {project.title}
         </h3>
         {project.role && <p className="mt-0.5 text-sm text-accent">{project.role}</p>}

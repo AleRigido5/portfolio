@@ -20,23 +20,30 @@ export async function Projects() {
     .map(({ tech, count }) => ({ ...tech, count }));
 
   return (
-    <section
-      id="projects"
-      aria-labelledby="projects-title"
-    >
+    <section id="projects" aria-labelledby="projects-title">
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
-        <div className="reveal max-w-2xl">
-          <p className="font-mono text-sm text-accent">03 — Progetti</p>
-          <h2
-            id="projects-title"
-            className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-          >
-            Progetti selezionati
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-pretty text-muted">
-            Una raccolta dei miei progetti, dalle applicazioni web ai gestionali. 
-            Filtra per tecnologia e scopri le soluzioni che ho realizzato.
-          </p>
+        {/* Intestazione: testo a sinistra, numeri a destra (da lg) */}
+        <div className="reveal flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-mono text-sm text-accent">03 — Progetti</p>
+            <h2
+              id="projects-title"
+              className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+            >
+              Progetti selezionati
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-pretty text-muted">
+              Una raccolta dei miei progetti, dalle applicazioni web ai gestionali.
+              Filtra per tecnologia e scopri le soluzioni che ho realizzato.
+            </p>
+          </div>
+
+          {projects.length > 0 && (
+            <dl className="flex shrink-0 gap-10">
+              <Stat label="Progetti" value={projects.length} />
+              <Stat label="Tecnologie" value={filters.length} />
+            </dl>
+          )}
         </div>
 
         {projects.length === 0 ? (
@@ -46,5 +53,16 @@ export async function Projects() {
         )}
       </div>
     </section>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex flex-col-reverse">
+      <dt className="mt-1 font-mono text-xs tracking-wider text-muted uppercase">{label}</dt>
+      <dd className="text-3xl font-semibold tracking-tight text-foreground tabular-nums sm:text-4xl">
+        {String(value).padStart(2, "0")}
+      </dd>
+    </div>
   );
 }
