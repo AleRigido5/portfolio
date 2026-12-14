@@ -1,19 +1,6 @@
 import Link from "next/link";
 
-type Variant = "primary" | "secondary" | "ghost";
-
-const base =
-  "group inline-flex items-center justify-center gap-2.5 rounded-full text-sm font-medium transition-[background-color,border-color,color,transform,box-shadow] duration-300 ease-out active:scale-[0.97] motion-reduce:transition-none";
-
-const variants: Record<Variant, string> = {
-  primary:
-    "shine bg-accent px-6 py-3.5 text-accent-foreground shadow-[0_10px_40px_-12px] shadow-accent/60 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-14px] hover:shadow-accent/70 motion-reduce:hover:translate-y-0",
-  secondary:
-    "border border-border bg-surface/60 px-6 py-3.5 text-foreground backdrop-blur hover:-translate-y-0.5 hover:border-accent/50 hover:bg-surface motion-reduce:hover:translate-y-0",
-  ghost: "px-1 py-1 text-foreground hover:text-accent",
-};
-
-/** Freccia che scorre a destra all'hover del pulsante */
+/** Freccia che scorre a destra all'hover del link/pulsante (classe "group" sul genitore) */
 export function ArrowIcon({ className = "size-4" }: { className?: string }) {
   return (
     <svg
@@ -31,6 +18,14 @@ export function ArrowIcon({ className = "size-4" }: { className?: string }) {
   );
 }
 
+const styles = {
+  // Pieno, in bianco/nero: il blu compare solo all'hover
+  primary:
+    "group inline-flex items-center justify-center gap-2.5 rounded-full bg-foreground px-6 py-3.5 text-sm font-medium text-background transition-[background-color,color,transform] duration-300 hover:bg-accent hover:text-accent-foreground active:scale-[0.97] motion-reduce:transition-none",
+  // Link testuale sottolineato
+  link: "group inline-flex items-center gap-2 py-1 text-sm font-medium text-foreground underline decoration-border decoration-1 underline-offset-[6px] transition-[text-decoration-color,color] duration-300 hover:decoration-accent",
+};
+
 export function ButtonLink({
   href,
   variant = "primary",
@@ -39,13 +34,13 @@ export function ButtonLink({
   children,
 }: {
   href: string;
-  variant?: Variant;
+  variant?: keyof typeof styles;
   arrow?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <Link href={href} className={`${base} ${variants[variant]} ${className}`}>
+    <Link href={href} className={`${styles[variant]} ${className}`}>
       {children}
       {arrow && <ArrowIcon />}
     </Link>

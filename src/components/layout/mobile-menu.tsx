@@ -198,7 +198,7 @@ export function MobileMenu({ items }: { items: readonly NavItem[] }) {
                             close(false);
                           }}
                           aria-current={isActive ? "location" : undefined}
-                          className={`flex items-center justify-between rounded-2xl px-4 py-3.5 text-2xl font-semibold tracking-tight transition-colors ${
+                          className={`flex items-center justify-between rounded-2xl px-4 py-3.5 text-2xl font-medium tracking-tight transition-colors ${
                             isActive
                               ? "text-foreground"
                               : "text-muted hover:bg-surface hover:text-foreground"
@@ -230,7 +230,7 @@ export function MobileMenu({ items }: { items: readonly NavItem[] }) {
                     select("contact");
                     close(false);
                   }}
-                  className="flex w-full items-center justify-center rounded-full bg-accent px-6 py-3.5 font-medium text-accent-foreground"
+                  className="flex w-full items-center justify-center rounded-full bg-foreground px-6 py-3.5 font-medium text-background"
                 >
                   Parliamo del tuo progetto
                 </Link>
