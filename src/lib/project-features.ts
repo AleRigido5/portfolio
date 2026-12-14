@@ -16,3 +16,13 @@ export function extractFeatures(description: string | null, max = 5): string[] {
     )
     .slice(0, max);
 }
+
+/** "https://www.metheresort.it/prenota" → "metheresort.it" */
+export function displayHost(url: string | null): string | undefined {
+  if (!url) return undefined;
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+}

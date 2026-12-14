@@ -14,7 +14,7 @@ import {
 const FIELD_ORDER: ContactField[] = ["name", "email", "subject", "message", "consent"];
 
 const inputClass =
-  "block w-full rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-base text-foreground placeholder:text-muted/60 transition-[border-color,box-shadow] duration-200 hover:border-muted focus:border-accent focus:shadow-[0_1px_0_0_var(--accent)] focus:outline-none aria-[invalid=true]:border-red-500 motion-reduce:transition-none";
+  "block w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-base text-foreground placeholder:text-muted/70 transition-[border-color,box-shadow] duration-200 hover:border-muted/50 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/15 motion-reduce:transition-none sm:text-sm";
 
 export function ContactForm() {
   const [state, formAction, isPending] = useActionState(
@@ -60,8 +60,12 @@ export function ContactForm() {
       onSubmit={handleSubmit}
       noValidate // la validazione la fa Zod, con messaggi in italiano coerenti
       aria-describedby="contact-status"
-      className="relative"
+      className="rounded-[1.75rem] border border-border bg-background/85 p-6 shadow-2xl shadow-black/5 backdrop-blur sm:p-10 dark:shadow-black/40"
     >
+      <div className="mb-8">
+        <p className="text-xl font-medium tracking-tight text-foreground">Richiedi informazioni o un preventivo</p>
+        <p className="mt-1.5 text-sm text-muted">Bastano pochi dettagli: ti ricontatto io.</p>
+      </div>
 
       {/* Messaggio di esito, annunciato dagli screen reader */}
       <div
@@ -84,7 +88,7 @@ export function ContactForm() {
         )}
       </div>
 
-      <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <Field id="name" label="Nome" error={errorOf("name")}>
           <input
             id="contact-name"
@@ -146,7 +150,7 @@ export function ContactForm() {
             placeholder="Descrivi il progetto: obiettivi, tempistiche ed esigenze principali…"
             aria-invalid={!!errorOf("message")}
             aria-describedby={errorOf("message") ? "contact-message-error" : undefined}
-            className={`${inputClass} min-h-32 resize-y`}
+            className={`${inputClass} min-h-36 resize-y`}
           />
         </Field>
       </div>
@@ -164,7 +168,7 @@ export function ContactForm() {
       </div>
 
       {/* Consenso privacy */}
-      <div className="mt-10">
+      <div className="mt-6">
         <div className="flex items-start gap-3">
           <input
             id="contact-consent"
@@ -206,7 +210,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="group mt-10 inline-flex w-full items-center justify-center gap-2 rounded-full bg-foreground px-7 py-4 text-sm font-medium text-background transition-[background-color,color,transform] duration-300 hover:bg-accent hover:text-accent-foreground active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none sm:w-auto"
+        className="shine group mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-7 py-4 text-sm font-medium text-accent-foreground shadow-[0_10px_40px_-12px] shadow-accent/60 transition-[opacity,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-14px] hover:shadow-accent/70 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none sm:w-auto"
       >
         {isPending ? (
           <>
@@ -251,7 +255,7 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={`contact-${id}`} className="flex items-baseline justify-between text-sm text-muted">
+      <label htmlFor={`contact-${id}`} className="mb-2 flex items-baseline justify-between text-sm font-medium text-foreground">
         {label}
         {optional && <span className="text-xs font-normal text-muted">Facoltativo</span>}
       </label>

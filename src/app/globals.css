@@ -155,6 +155,21 @@
     }
   }
 
+  /* Testo con gradiente del brand (blu → viola) */
+  .text-gradient {
+    background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Bordo luminoso sottile: usato da card e cornici in evidenza */
+  .ring-glow {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--accent) 18%, transparent),
+      0 30px 80px -30px color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+
   /* Riflesso che attraversa i pulsanti principali all'hover */
   .shine {
     position: relative;

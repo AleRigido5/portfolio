@@ -230,7 +230,7 @@ export function MobileMenu({ items }: { items: readonly NavItem[] }) {
                     select("contact");
                     close(false);
                   }}
-                  className="flex w-full items-center justify-center rounded-full bg-foreground px-6 py-3.5 font-medium text-background"
+                  className="flex w-full items-center justify-center rounded-full bg-accent px-6 py-3.5 font-medium text-accent-foreground"
                 >
                   Parliamo del tuo progetto
                 </Link>

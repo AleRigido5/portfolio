@@ -26,29 +26,34 @@ const legalLinks = [
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-border">
+    <footer className="mt-auto">
       {/* Script ufficiale di iubenda (lo stesso del codice di integrazione).
           React 19 lo inserisce nell'HTML della pagina, lo carica una sola volta
           e in modo asincrono: non rallenta il sito. È lui che trasforma i link
           con la classe "iubenda-embed" e che lo scanner di iubenda cerca. */}
       <script src="https://cdn.iubenda.com/iubenda.js" async />
 
-      <div className="mx-auto w-full max-w-6xl px-6 pt-14 pb-10 sm:px-10">
+      <div className="mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
         {/* Parte alta: firma e navigazione */}
-        <div className="grid gap-10 pb-14 md:grid-cols-12">
+        <div className="grid gap-12 border-b border-border pb-14 md:grid-cols-12">
           <div className="md:col-span-6">
-            <p className="font-medium text-foreground">{siteConfig.name}</p>
-            <p className="mt-1 text-sm text-muted">{siteConfig.role}</p>
+            <p className="text-3xl font-medium tracking-[-0.03em] text-balance text-foreground sm:text-4xl">
+              Diamo forma alla tua <span className="text-gradient">prossima idea</span>.
+            </p>
             <a
               href={`mailto:${siteConfig.email}`}
-              className="mt-6 inline-block max-w-full text-sm break-all text-foreground underline decoration-border underline-offset-[6px] transition-[text-decoration-color] hover:decoration-accent"
+              className="group mt-6 inline-flex max-w-full items-center gap-2 break-all text-muted transition-colors hover:text-foreground"
             >
               {siteConfig.email}
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none">
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
             </a>
           </div>
 
           <nav aria-label="Sezioni del sito" className="md:col-span-3">
-            <ul className="space-y-2.5 text-sm">
+            <p className="text-sm font-medium text-foreground">Sezioni</p>
+            <ul className="mt-4 space-y-2.5 text-sm">
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="rounded-sm text-muted transition-colors hover:text-foreground">
@@ -59,34 +64,37 @@ export function Footer() {
             </ul>
           </nav>
 
-          <ul className="space-y-2.5 text-sm md:col-span-3">
-            {socialLinks.map((link) => (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  {...(link.external && {
-                    target: "_blank",
-                    rel: "noopener noreferrer",
-                  })}
-                  className="rounded-sm text-muted transition-colors hover:text-foreground"
-                >
-                  {link.label}
-                  {link.external && (
-                    <span className="sr-only"> (si apre in una nuova scheda)</span>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="md:col-span-3">
+            <p className="text-sm font-medium text-foreground">Contatti</p>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {socialLinks.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    {...(link.external && {
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                    })}
+                    className="rounded-sm text-muted transition-colors hover:text-foreground"
+                  >
+                    {link.label}
+                    {link.external && (
+                      <span className="sr-only"> (si apre in una nuova scheda)</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Parte bassa: copyright e documenti legali */}
-        <div className="flex flex-col items-start gap-4 border-t border-border pt-8 text-sm text-muted md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col items-center gap-4 pt-8 text-center text-sm text-muted md:flex-row md:justify-between md:text-left">
           <p>
             © <CurrentYear /> {siteConfig.name}. Tutti i diritti riservati.
           </p>
 
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {/* Pulsanti ufficiali iubenda: bianco con il tema chiaro, nero con lo scuro.
                 Ci sono entrambi nell'HTML, ma lo span con display:none nasconde quello
                 che non serve (anche agli screen reader, quindi niente link doppi). */}

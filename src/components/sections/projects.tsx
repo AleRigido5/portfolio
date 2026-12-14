@@ -1,4 +1,4 @@
-import { container, SectionHeader } from "@/components/ui/section-heading";
+import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
 import { getPublishedProjects, type ProjectTech } from "@/lib/data/projects";
 import { ProjectsGrid } from "./projects-grid";
 
@@ -21,19 +21,20 @@ export async function Projects() {
     .map(({ tech, count }) => ({ ...tech, count }));
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="border-t border-border">
-      <div className={`${container} py-24 lg:py-36`}>
-        <SectionHeader
-          index="03"
-          label="Progetti"
-          id="projects-title"
-          title={
-            <>
+    <section id="projects" aria-labelledby="projects-title" className="overflow-x-clip">
+      <div className="mx-auto max-w-7xl px-5 py-28 sm:px-8 lg:py-40">
+        <div className="reveal grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <Eyebrow index="03">Progetti</Eyebrow>
+            <SectionTitle id="projects-title">
               Lavori realizzati, <span className="text-muted">dall&apos;idea al prodotto finito.</span>
-            </>
-          }
-          intro="Dalle prenotazioni online ai gestionali aziendali: cosa ho progettato e sviluppato, con le funzionalità e le tecnologie usate."
-        />
+            </SectionTitle>
+          </div>
+          <p className="text-lg leading-relaxed text-pretty text-muted lg:col-span-4 lg:pb-2">
+            Dalle prenotazioni online ai gestionali aziendali: ecco cosa ho
+            progettato e sviluppato, con le funzionalità e le tecnologie usate.
+          </p>
+        </div>
 
         {projects.length === 0 ? (
           <p className="mt-16 text-muted">Nuovi progetti in arrivo.</p>

@@ -103,7 +103,7 @@ export function ProjectGallery({
                 {project.year && ` · ${project.year}`}
                 {project.client && ` · ${project.client}`}
               </p>
-              <h3 className="mt-2 text-2xl font-semibold tracking-tight">{project.title}</h3>
+              <h3 className="mt-2 text-2xl font-medium tracking-tight">{project.title}</h3>
               {project.role && <p className="mt-0.5 text-sm text-accent">{project.role}</p>}
 
               <p className="mt-3 max-w-3xl text-sm leading-relaxed text-pretty text-muted whitespace-pre-line">
