@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import type { ProjectCardData } from "@/lib/data/projects";
 import { ProjectCard } from "./project-card";
 import { ProjectGallery } from "./project-gallery";
+import { ProjectShowcase } from "./project-showcase";
 
 type Filter = { slug: string; name: string; count: number };
 
@@ -14,7 +15,8 @@ type Filter = { slug: string; name: string; count: number };
 const VISIBLE_FILTERS = 7;
 
 // Il filtro avviene nel browser: la pagina resta statica (niente searchParams)
-// e il cambio di filtro è istantaneo, senza richieste al server
+// e il cambio di filtro è istantaneo, senza richieste al server.
+// I progetti in evidenza diventano grandi "vetrine", gli altri card in griglia.
 export function ProjectsGrid({
   projects,
   filters,
@@ -33,6 +35,13 @@ export function ProjectsGrid({
     [active, projects],
   );
 
+  // Vetrine: i progetti in evidenza (o, se nessuno lo è, il primo della lista)
+  const { showcase, others } = useMemo(() => {
+    const featured = visible.filter((p) => p.featured);
+    const lead = featured.length > 0 ? featured : visible.slice(0, 1);
+    return { showcase: lead, others: visible.filter((p) => !lead.includes(p)) };
+  }, [visible]);
+
   const activeName = filters.find((f) => f.slug === active)?.name;
 
   // Gallery: solo i progetti visibili (rispetta il filtro) che hanno un'immagine
@@ -41,10 +50,11 @@ export function ProjectsGrid({
     [visible],
   );
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  const openGallery = (id: string) => setGalleryIndex(gallery.findIndex((p) => p.id === id));
 
   const hiddenCount = Math.max(0, filters.length - VISIBLE_FILTERS);
 
-  // Con la View Transitions API le card si spostano/riordinano con un'animazione
+  // Con la View Transitions API i progetti si riordinano con un'animazione
   // fluida invece di "saltare". Browser senza supporto: cambio immediato.
   function changeFilter(next: string | null) {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -59,40 +69,20 @@ export function ProjectsGrid({
 
   return (
     <>
-      {/* Toolbar filtri: stesso linguaggio delle card (bordo, surface, rounded-2xl) */}
-      <div className="reveal mt-12 rounded-2xl border border-border bg-surface/60 p-2 backdrop-blur sm:p-3">
-        <div className="mb-2 flex items-center justify-between gap-4 border-b border-border px-2 pb-2 sm:mb-3 sm:pb-3">
-          <p className="font-mono text-xs tracking-wider text-muted uppercase">
-            Filtra per tecnologia
-          </p>
-
-          <div className="flex items-center gap-3">
-            {/* Contatore visibile + annuncio per screen reader quando cambia il filtro */}
-            <p aria-live="polite" className="font-mono text-xs text-muted tabular-nums">
-              <span className="text-foreground">{visible.length}</span>
-              <span aria-hidden="true">/{projects.length}</span>
-              <span className="sr-only">
-                {` ${visible.length === 1 ? "progetto" : "progetti"}`}
-                {activeName ? ` con ${activeName}` : " in totale"}
-              </span>
-            </p>
-
-            {active && (
-              <button
-                type="button"
-                onClick={() => changeFilter(null)}
-                className="rounded-full font-mono text-xs text-accent transition-colors hover:text-foreground"
-              >
-                Azzera
-              </button>
-            )}
-          </div>
-        </div>
+      {/* Filtri: una riga discreta di pillole, scorrevole su mobile */}
+      <div className="reveal mt-14 flex flex-col gap-4 border-y border-border py-5 sm:flex-row sm:items-center sm:gap-6">
+        <p className="shrink-0 text-sm text-muted">
+          Filtra per tecnologia
+          <span aria-live="polite" className="sr-only">
+            {` ${visible.length} ${visible.length === 1 ? "progetto" : "progetti"}`}
+            {activeName ? ` con ${activeName}` : " in totale"}
+          </span>
+        </p>
 
         <div
           role="group"
           aria-label="Filtra i progetti per tecnologia"
-          className="-mx-2 flex gap-2 overflow-x-auto px-2 py-0.5 [mask-image:linear-gradient(to_right,transparent,black_0.75rem,black_calc(100%-0.75rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 [mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none] [&::-webkit-scrollbar]:hidden"
         >
           <FilterButton
             label="Tutti"
@@ -122,35 +112,60 @@ export function ProjectsGrid({
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="hidden shrink-0 items-center rounded-full border border-dashed border-border px-3.5 py-1.5 font-mono text-xs text-muted transition-colors hover:border-accent/40 hover:text-foreground sm:inline-flex"
+              className="hidden shrink-0 items-center rounded-full px-3 py-1.5 text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-accent sm:inline-flex"
             >
-              {expanded ? "Mostra meno" : `+${hiddenCount}`}
+              {expanded ? "Mostra meno" : `Altre ${hiddenCount}`}
             </button>
           )}
         </div>
       </div>
 
-      <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((project, index) => (
+      {/* Vetrine dei progetti principali */}
+      <ol className="mt-16 space-y-24 sm:mt-20 lg:space-y-36">
+        {showcase.map((project, index) => (
           <li
             key={project.id}
-            className="reveal"
-            style={
-              {
-                "--i": index % 3,
-                // Nome univoco: permette al browser di animare ogni card nella nuova posizione
-                viewTransitionName: `project-${project.slug}`,
-              } as React.CSSProperties
-            }
+            style={{ viewTransitionName: `project-${project.slug}` } as React.CSSProperties}
           >
-            <ProjectCard
+            <ProjectShowcase
               project={project}
+              index={index}
               activeTech={active}
-              onOpenImage={() => setGalleryIndex(gallery.findIndex((p) => p.id === project.id))}
+              onOpenImage={project.cover ? () => openGallery(project.id) : undefined}
             />
           </li>
         ))}
-      </ul>
+      </ol>
+
+      {/* Altri progetti */}
+      {others.length > 0 && (
+        <div className="mt-28 lg:mt-36">
+          <h3 className="reveal text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Altri progetti
+          </h3>
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((project, index) => (
+              <li
+                key={project.id}
+                className="reveal"
+                style={
+                  {
+                    "--i": index % 3,
+                    // Nome univoco: il browser anima ogni card nella nuova posizione
+                    viewTransitionName: `project-${project.slug}`,
+                  } as React.CSSProperties
+                }
+              >
+                <ProjectCard
+                  project={project}
+                  activeTech={active}
+                  onOpenImage={project.cover ? () => openGallery(project.id) : undefined}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <ProjectGallery
         projects={gallery}
@@ -180,19 +195,16 @@ function FilterButton({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.96] motion-reduce:transition-none ${
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.96] motion-reduce:transition-none ${
         pressed
-          ? "border-accent bg-accent text-accent-foreground shadow-sm shadow-accent/20"
-          : "border-border bg-background text-muted hover:border-accent/40 hover:text-foreground"
+          ? "border-foreground bg-foreground text-background"
+          : "border-border text-muted hover:border-foreground/30 hover:text-foreground"
       } ${className}`}
     >
       {label}
-      <span
-        className={`font-mono text-xs tabular-nums ${pressed ? "opacity-80" : "opacity-50"}`}
-        aria-hidden="true"
-      >
+      <sup className={`text-[0.65rem] tabular-nums ${pressed ? "opacity-70" : "opacity-50"}`} aria-hidden="true">
         {count}
-      </span>
+      </sup>
     </button>
   );
 }

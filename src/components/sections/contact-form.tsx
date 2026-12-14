@@ -14,7 +14,7 @@ import {
 const FIELD_ORDER: ContactField[] = ["name", "email", "subject", "message", "consent"];
 
 const inputClass =
-  "block w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted/70 transition-[border-color,box-shadow] duration-200 hover:border-muted/50 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/15 motion-reduce:transition-none sm:text-sm";
+  "block w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-base text-foreground placeholder:text-muted/70 transition-[border-color,box-shadow] duration-200 hover:border-muted/50 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/15 motion-reduce:transition-none sm:text-sm";
 
 export function ContactForm() {
   const [state, formAction, isPending] = useActionState(
@@ -60,8 +60,13 @@ export function ContactForm() {
       onSubmit={handleSubmit}
       noValidate // la validazione la fa Zod, con messaggi in italiano coerenti
       aria-describedby="contact-status"
-      className="rounded-2xl border border-border bg-surface p-6 sm:p-8"
+      className="rounded-[1.75rem] border border-border bg-background/85 p-6 shadow-2xl shadow-black/5 backdrop-blur sm:p-10 dark:shadow-black/40"
     >
+      <div className="mb-8">
+        <p className="text-xl font-semibold tracking-tight text-foreground">Richiedi informazioni o un preventivo</p>
+        <p className="mt-1.5 text-sm text-muted">Bastano pochi dettagli: ti ricontatto io.</p>
+      </div>
+
       {/* Messaggio di esito, annunciato dagli screen reader */}
       <div
         ref={statusRef}
@@ -205,7 +210,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="group mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-foreground shadow-lg shadow-accent/20 transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none sm:w-auto"
+        className="shine group mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-7 py-4 text-sm font-medium text-accent-foreground shadow-[0_10px_40px_-12px] shadow-accent/60 transition-[opacity,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-14px] hover:shadow-accent/70 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none sm:w-auto"
       >
         {isPending ? (
           <>
@@ -217,7 +222,7 @@ export function ContactForm() {
           </>
         ) : (
           <>
-            Invia messaggio
+            Invia la richiesta
             <svg
               aria-hidden="true"
               viewBox="0 0 20 20"

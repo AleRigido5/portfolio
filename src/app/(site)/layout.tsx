@@ -1,4 +1,3 @@
-import { BackgroundGrid } from "@/components/layout/background-grid";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { PointerSpotlight } from "@/components/layout/pointer-spotlight";
@@ -80,7 +79,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         </a>
       </nav>
 
-      <BackgroundGrid />
       <Navbar />
 
       <main id="main" tabIndex={-1} className="flex-1 outline-none">

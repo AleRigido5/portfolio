@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import type { ProjectCardData } from "@/lib/data/projects";
 
-// Le card stanno in griglia: 1 colonna su mobile, 2 da sm, 3 da lg.
+// Card dei progetti non in evidenza: griglia di 1 colonna su mobile, 2 da sm, 3 da lg.
 // "sizes" dice al browser quale larghezza scaricare → immagini mai sovradimensionate
 // Il browser scarica un'immagine circa il doppio della card: gli screenshot,
 // pieni di testo piccolo, restano nitidi anche ridotti (e sugli schermi retina)
@@ -26,14 +26,12 @@ export function ProjectCard({
 
   return (
     <article
-      className={`spotlight group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
-        wide ? "lg:flex-row" : ""
-      }`}
+      className={`group flex h-full flex-col ${wide ? "lg:flex-row lg:gap-8" : ""}`}
     >
-      {/* Copertina: contenitore con proporzioni fisse → nessun layout shift */}
+      {/* Copertina: proporzioni fisse → nessun layout shift */}
       <div
-        className={`relative aspect-[16/10] overflow-hidden border-b border-border bg-background ${
-          wide ? "lg:aspect-auto lg:min-h-80 lg:w-[58%] lg:shrink-0 lg:border-r lg:border-b-0" : ""
+        className={`relative aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-surface transition-[border-color,box-shadow] duration-500 group-hover:border-accent/40 group-hover:shadow-2xl group-hover:shadow-accent/10 ${
+          wide ? "lg:aspect-auto lg:min-h-80 lg:w-[58%] lg:shrink-0" : ""
         }`}
       >
         {project.cover ? (
@@ -45,7 +43,7 @@ export function ProjectCard({
             quality={90}
             placeholder={project.cover.blurDataURL ? "blur" : "empty"}
             blurDataURL={project.cover.blurDataURL ?? undefined}
-            className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
           <CoverPlaceholder title={project.title} />
@@ -61,7 +59,7 @@ export function ProjectCard({
           >
             <span
               aria-hidden="true"
-              className="inline-flex size-9 translate-y-1 items-center justify-center rounded-full bg-background/85 text-foreground opacity-0 backdrop-blur transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
+              className="inline-flex size-10 translate-y-1 items-center justify-center rounded-full bg-background/90 text-foreground opacity-0 shadow-lg backdrop-blur transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4">
                 <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
@@ -77,39 +75,36 @@ export function ProjectCard({
         )}
       </div>
 
-      <div className={`flex flex-1 flex-col p-5 ${wide ? "lg:p-7" : ""}`}>
-        {meta && <p className="font-mono text-xs text-muted">{meta}</p>}
+      <div className={`flex flex-1 flex-col pt-6 ${wide ? "lg:pt-2" : ""}`}>
+        <div className="flex items-baseline justify-between gap-4">
+          {project.role && <p className="text-sm text-muted">{project.role}</p>}
+          {meta && <p className="shrink-0 font-mono text-xs text-muted">{meta}</p>}
+        </div>
 
         <h3
-          className={`mt-1.5 text-lg font-semibold tracking-tight text-foreground ${
+          className={`mt-2 text-xl font-semibold tracking-tight text-foreground transition-colors duration-300 group-hover:text-accent ${
             wide ? "lg:text-2xl" : ""
           }`}
         >
           {project.title}
         </h3>
-        {project.role && <p className="mt-0.5 text-sm text-accent">{project.role}</p>}
 
         <p className="mt-3 text-sm leading-relaxed text-pretty text-muted">
           {project.summary}
         </p>
 
-        <ul aria-label="Tecnologie usate" className="mt-4 flex flex-wrap gap-1.5">
-          {project.technologies.map((tech) => (
-            <li
-              key={tech.slug}
-              className={`rounded-md border px-2 py-0.5 font-mono text-xs transition-colors ${
-                tech.slug === activeTech
-                  ? "border-accent/50 bg-accent/10 text-foreground"
-                  : "border-border bg-background text-muted"
-              }`}
-            >
-              {tech.name}
-            </li>
+        <p className="mt-4 text-xs text-muted">
+          <span className="sr-only">Tecnologie usate: </span>
+          {project.technologies.map((tech, i) => (
+            <span key={tech.slug}>
+              {i > 0 && <span aria-hidden="true" className="mx-1.5 text-border">/</span>}
+              <span className={tech.slug === activeTech ? "font-medium text-accent" : ""}>{tech.name}</span>
+            </span>
           ))}
-        </ul>
+        </p>
 
         {(project.liveUrl || project.repoUrl) && (
-          <div className="mt-auto flex gap-4 pt-5 text-sm font-medium">
+          <div className="mt-auto flex gap-5 pt-5 text-sm font-medium">
             {project.liveUrl && (
               <ExternalLink href={project.liveUrl} label="Demo live" projectTitle={project.title}>
                 <path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
@@ -127,7 +122,7 @@ export function ProjectCard({
   );
 }
 
-function ExternalLink({
+export function ExternalLink({
   href,
   label,
   projectTitle,
@@ -143,7 +138,7 @@ function ExternalLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 rounded-sm text-foreground transition-colors hover:text-accent"
+      className="inline-flex items-center gap-1.5 rounded-sm text-foreground underline decoration-transparent underline-offset-4 transition-colors hover:text-accent hover:decoration-accent/50"
     >
       <svg
         aria-hidden="true"

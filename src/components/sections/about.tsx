@@ -1,158 +1,125 @@
-import { getSkillGroups } from "@/lib/data/technologies";
+import Image from "next/image";
 
-// Come lavoro: testo statico, da personalizzare
-const principles = [
+import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
+import { getSkillGroups } from "@/lib/data/technologies";
+import { siteConfig } from "@/lib/site";
+
+// Come lavoro: il percorso di un progetto, in quattro passi
+const steps = [
   {
-    title: "Dai dati all'interfaccia",
-    text: "Parto dalla struttura del database e dalle esigenze del cliente, poi sviluppo la logica e le interfacce su basi solide.",
+    title: "Ascolto e analisi",
+    text: "Parto dalle esigenze della tua attività e dalla struttura dei dati, per costruire su basi solide.",
   },
   {
-    title: "Codice chiaro e manutenibile",
-    text: "TypeScript, convenzioni coerenti e componenti riutilizzabili, perché il progetto resti facile da modificare ed estendere nel tempo.",
+    title: "Progetto e sviluppo",
+    text: "Codice chiaro e componenti riutilizzabili: il progetto resta facile da modificare ed estendere nel tempo.",
   },
   {
     title: "Prestazioni e accessibilità",
-    text: "Pagine leggere, immagini ottimizzate e interfacce utilizzabili anche da tastiera e con screen reader, verificate con Lighthouse.",
+    text: "Pagine leggere, immagini ottimizzate e interfacce usabili da chiunque, verificate con Lighthouse.",
   },
   {
     title: "Messa online e assistenza",
-    text: "Pubblicazione, aggiornamenti e manutenzione gestiti con cura, mantenendo un rapporto diretto con il cliente.",
+    text: "Pubblicazione, aggiornamenti e manutenzione, con un rapporto diretto e senza intermediari.",
   },
 ];
-
-// Icone per categoria (SVG inline: niente richieste esterne)
-const categoryIcons: Record<string, React.ReactNode> = {
-  BACKEND: <path d="M4 6h16M4 12h16M4 18h16M7 6v.01M7 12v.01M7 18v.01" />,
-  FRONTEND: <path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10" />,
-  DATABASE: (
-    <>
-      <ellipse cx="12" cy="6" rx="7" ry="3" />
-      <path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" />
-    </>
-  ),
-  DEVOPS: <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />,
-  TOOL: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z" />,
-};
 
 // Server Component asincrono: legge le competenze dal database (in cache)
 export async function About() {
   const skillGroups = await getSkillGroups();
 
   return (
-    <section
-      id="about"
-      aria-labelledby="about-title"
-    >
-      <div className="mx-auto grid max-w-6xl gap-14 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:py-32">
-        {/* Colonna sinistra: bio e metodo */}
-        <div className="reveal">
-          <p className="font-mono text-sm text-accent">01 — Chi sono</p>
-          <h2
-            id="about-title"
-            className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-          >
-            Sviluppatore full-stack, dal database all&apos;interfaccia.
-          </h2>
+    <section id="about" aria-labelledby="about-title" className="scroll-mt-20">
+      <div className="mx-auto grid max-w-7xl gap-16 px-5 py-28 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:py-40">
+        {/* Colonna sinistra: biglietto da visita + strumenti (sticky su desktop) */}
+        <div className="reveal order-2 lg:sticky lg:top-28 lg:order-1 lg:col-span-5 lg:self-start">
+          <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface p-7 sm:p-9">
+            <div
+              aria-hidden="true"
+              className="absolute -top-24 -right-24 size-72 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_22%,transparent),transparent)]"
+            />
+            <div className="relative flex items-center gap-5">
+              <span className="flex size-20 shrink-0 items-center justify-center rounded-2xl border border-border bg-background">
+                <Image src="/brand/icona-chiara-512.png" alt="" width={64} height={64} unoptimized className="size-14 object-contain dark:hidden" />
+                <Image src="/brand/icona-scura-512.png" alt="" width={64} height={64} unoptimized className="hidden size-14 object-contain dark:block" />
+              </span>
+              <div>
+                <p className="text-xl font-semibold tracking-tight text-foreground">{siteConfig.name}</p>
+                <p className="mt-0.5 text-sm text-muted">{siteConfig.role}</p>
+              </div>
+            </div>
 
-          <div className="mt-6 space-y-4 text-base leading-relaxed text-pretty text-muted">
-            <p>
-              Sono Alessandro, sviluppatore web full-stack. Lavoro principalmente
-              con <strong className="font-medium text-foreground">PHP e Laravel</strong>{" "}
-              e con database relazionali come MySQL; per le interfacce utilizzo{" "}
-              <strong className="font-medium text-foreground">React e Next.js</strong>.
-            </p>
-            <p>
-              Realizzo siti web, web app e gestionali su misura per aziende,
-              professionisti e attività locali: dal sito vetrina all&apos;area
-              riservata, dalle prenotazioni online ai pannelli di amministrazione.
-              Seguo ogni progetto dall&apos;analisi alla messa online, con
-              particolare attenzione alla chiarezza del codice, alle prestazioni
-              e alla semplicità d&apos;uso.
-            </p>
+            <dl className="relative mt-8 grid grid-cols-2 gap-4 border-t border-border pt-6 text-sm">
+              <div>
+                <dt className="text-xs text-muted">Base</dt>
+                <dd className="mt-1 font-medium text-foreground">Italia · da remoto</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Stato</dt>
+                <dd className="mt-1 inline-flex items-center gap-2 font-medium text-foreground">
+                  <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
+                  Disponibile
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          <h3 className="mt-12 text-sm font-medium tracking-wider text-muted uppercase">
-            Come lavoro
-          </h3>
-          <ul className="mt-5 grid gap-5 sm:grid-cols-2">
-            {principles.map((item, index) => (
-              <li
-                key={item.title}
-                className="reveal flex gap-3"
-                style={{ "--i": index % 2 } as React.CSSProperties}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  className="mt-0.5 size-5 shrink-0 text-accent"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.58l7.3-7.3a1 1 0 0 1 1.4 0Z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <div>
-                  <p className="font-medium text-foreground">{item.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{item.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {skillGroups.length > 0 && (
+            <div className="mt-10">
+              <h3 className="text-sm font-medium text-foreground">Strumenti con cui lavoro</h3>
+              <dl className="mt-4 divide-y divide-border border-y border-border">
+                {skillGroups.map((group) => (
+                  <div key={group.category} className="grid grid-cols-[7.5rem_1fr] gap-4 py-3.5 text-sm">
+                    <dt className="text-muted">{group.label}</dt>
+                    <dd className="text-foreground">{group.items.map((tech) => tech.name).join(", ")}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
 
-        {/* Colonna destra: competenze dal database */}
-        <div className="reveal">
-          <h3 className="text-sm font-medium tracking-wider text-muted uppercase">
-            Competenze tecniche
-          </h3>
+        {/* Colonna destra: presentazione e metodo */}
+        <div className="order-1 lg:order-2 lg:col-span-7 lg:pl-8">
+          <div className="reveal">
+            <Eyebrow>Chi sono</Eyebrow>
+            <SectionTitle id="about-title">
+              Un solo referente, <span className="text-muted">dal database all&apos;interfaccia.</span>
+            </SectionTitle>
 
-          {skillGroups.length === 0 ? (
-            <p className="mt-5 text-muted">Competenze in aggiornamento.</p>
-          ) : (
-            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-              {skillGroups.map((group, index) => (
-                <li
-                  key={group.category}
-                  style={{ "--i": index % 2 } as React.CSSProperties}
-                  className="spotlight reveal group rounded-2xl border border-border bg-surface p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex size-9 items-center justify-center rounded-lg bg-accent/10 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground">
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="size-5"
-                      >
-                        {categoryIcons[group.category]}
-                      </svg>
-                    </span>
-                    <h4 className="font-medium text-foreground">{group.label}</h4>
-                  </div>
+            <div className="mt-8 max-w-2xl space-y-5 text-lg leading-relaxed text-pretty text-muted">
+              <p>
+                Sono Alessandro, sviluppatore web full-stack. Lavoro principalmente
+                con <strong className="font-medium text-foreground">PHP, Laravel e MySQL</strong> per
+                la parte server e con <strong className="font-medium text-foreground">React e Next.js</strong> per
+                le interfacce.
+              </p>
+              <p>
+                Realizzo siti web, web app e gestionali su misura per aziende,
+                professionisti e attività locali: dal sito vetrina all&apos;area
+                riservata, dalle prenotazioni online ai pannelli di amministrazione.
+                Curo ogni progetto con attenzione alla chiarezza del codice, alle
+                prestazioni e alla semplicità d&apos;uso.
+              </p>
+            </div>
+          </div>
 
-                  <ul
-                    aria-label={`Tecnologie ${group.label}`}
-                    className="mt-4 flex flex-wrap gap-2"
-                  >
-                    {group.items.map((tech) => (
-                      <li
-                        key={tech.id}
-                        className="rounded-md border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                      >
-                        {tech.name}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
+          <h3 className="reveal mt-20 text-sm font-medium text-foreground">Come lavoro</h3>
+          <ol className="mt-6 grid gap-x-10 sm:grid-cols-2">
+            {steps.map((step, index) => (
+              <li
+                key={step.title}
+                className="reveal group border-t border-border py-7"
+                style={{ "--i": index % 2 } as React.CSSProperties}
+              >
+                <span className="font-mono text-sm text-muted transition-colors duration-300 group-hover:text-accent">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <p className="mt-3 text-lg font-semibold tracking-tight text-foreground">{step.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-pretty text-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

@@ -14,10 +14,12 @@
 :root {
   --background: #fafafa;
   --surface: #ffffff;
+  --surface-2: #f2f2f4;        /* fasce e pannelli "antracite" nel tema chiaro */
   --foreground: #18181b;
   --muted: #52525b;            /* 7.3:1 su background */
   --border: #e4e4e7;
   --accent: #4f46e5;           /* 6.0:1 su background */
+  --accent-2: #7c3aed;         /* viola: seconda tinta dei gradienti */
   --accent-foreground: #ffffff;
   color-scheme: light;
 }
@@ -25,10 +27,12 @@
 .dark {
   --background: #09090b;
   --surface: #18181b;
+  --surface-2: #111114;        /* antracite: fasce di sezione */
   --foreground: #fafafa;
   --muted: #a1a1aa;            /* 7.8:1 su background */
   --border: #27272a;
   --accent: #818cf8;           /* 6.6:1 su background */
+  --accent-2: #a78bfa;
   --accent-foreground: #09090b;
   color-scheme: dark;
 }
@@ -37,10 +41,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --color-accent-foreground: var(--accent-foreground);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -52,16 +58,13 @@
    Animano solo transform/scale/opacity → composite su GPU, nessun impatto su CLS
    ------------------------------------------------------------- */
 @theme {
-  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-aurora-1: aurora-1 18s ease-in-out infinite alternate;
-  --animate-aurora-2: aurora-2 22s ease-in-out infinite alternate;
-  --animate-marquee: marquee 60s linear infinite;
-  --animate-highlight: highlight 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 7s ease-in-out infinite alternate;
 
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(16px);
     }
     to {
       opacity: 1;
@@ -69,33 +72,11 @@
     }
   }
 
-  /* Bagliori dello sfondo nella Hero */
-  @keyframes aurora-1 {
-    0% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(18%, 12%) scale(1.15); }
-    100% { transform: translate(-12%, 6%) scale(0.95); }
+  /* Oscillazione lenta dei badge nella Hero */
+  @keyframes float {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
   }
-  @keyframes aurora-2 {
-    0% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(-20%, -10%) scale(1.1); }
-    100% { transform: translate(10%, 14%) scale(1.2); }
-  }
-
-  /* Nastro scorrevole delle tecnologie */
-  @keyframes marquee {
-    to { transform: translateX(-50%); }
-  }
-
-  /* Evidenziatore sotto "su misura" */
-  @keyframes highlight {
-    from { scale: 0 1; }
-    to { scale: 1 1; }
-  }
-}
-
-/* Onde del separatore tra le sezioni (usato da WaveDivider) */
-@keyframes wave-flow {
-  to { transform: translateX(-50%); }
 }
 
 /* Keyframes per le animazioni legate allo scroll */
@@ -172,6 +153,21 @@
     .spotlight:hover::before {
       opacity: 1;
     }
+  }
+
+  /* Testo con gradiente del brand (blu → viola) */
+  .text-gradient {
+    background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Bordo luminoso sottile: usato da card e cornici in evidenza */
+  .ring-glow {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--accent) 18%, transparent),
+      0 30px 80px -30px color-mix(in oklab, var(--accent) 45%, transparent);
   }
 
   /* Riflesso che attraversa i pulsanti principali all'hover */

@@ -38,7 +38,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label="Cambia tema chiaro o scuro"
       title="Cambia tema"
-      className="group inline-flex size-10 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground"
+      className="group inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-foreground"
     >
       {/* Luna: visibile in tema chiaro */}
       <svg

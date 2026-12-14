@@ -81,7 +81,7 @@ export function ProjectGallery({
             key={project.id}
             // Larghezza massima calcolata sull'altezza dello schermo: così l'immagine (16:10)
             // occupa tutta la card e resta spazio per il testo sotto, senza bande ai lati
-            className="flex max-h-full w-full max-w-[min(64rem,calc((100dvh-16rem)*1.6))] min-w-[min(100%,28rem)] animate-fade-up flex-col overflow-y-auto rounded-2xl border border-border bg-surface shadow-2xl motion-reduce:animate-none"
+            className="flex max-h-full w-full max-w-[min(64rem,calc((100dvh-16rem)*1.6))] min-w-[min(100%,28rem)] animate-fade-up flex-col overflow-y-auto rounded-3xl border border-border bg-surface shadow-2xl motion-reduce:animate-none"
           >
             <div className="relative shrink-0 bg-background">
               <Image
@@ -97,29 +97,28 @@ export function ProjectGallery({
               />
             </div>
 
-            <div className="border-t border-border p-5 sm:p-6">
+            <div className="border-t border-border p-6 sm:p-8">
               <p className="font-mono text-xs text-muted">
                 {index! + 1} / {total}
                 {project.year && ` · ${project.year}`}
                 {project.client && ` · ${project.client}`}
               </p>
-              <h3 className="mt-1.5 text-xl font-semibold tracking-tight">{project.title}</h3>
+              <h3 className="mt-2 text-2xl font-semibold tracking-tight">{project.title}</h3>
               {project.role && <p className="mt-0.5 text-sm text-accent">{project.role}</p>}
 
               <p className="mt-3 max-w-3xl text-sm leading-relaxed text-pretty text-muted whitespace-pre-line">
                 {project.description || project.summary}
               </p>
 
-              <ul aria-label="Tecnologie usate" className="mt-4 flex flex-wrap gap-1.5">
-                {project.technologies.map((tech) => (
-                  <li
-                    key={tech.slug}
-                    className="rounded-md border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted"
-                  >
+              <p className="mt-4 text-xs text-muted">
+                <span className="sr-only">Tecnologie usate: </span>
+                {project.technologies.map((tech, i) => (
+                  <span key={tech.slug}>
+                    {i > 0 && <span aria-hidden="true" className="mx-1.5 text-border">/</span>}
                     {tech.name}
-                  </li>
+                  </span>
                 ))}
-              </ul>
+              </p>
 
               {(project.liveUrl || project.repoUrl) && (
                 <div className="mt-5 flex gap-4 text-sm font-medium">
