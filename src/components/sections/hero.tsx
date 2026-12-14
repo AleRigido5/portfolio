@@ -141,16 +141,18 @@ export async function Hero() {
 
       {/* Perché scegliere me */}
       <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-24">
-        <ul className="grid gap-8 border-t border-border pt-10 sm:grid-cols-3 sm:gap-10">
+        <ul className="grid gap-4 sm:grid-cols-3">
           {promises.map((item, index) => (
+            // Niente animazione allo scroll: sono già visibili al caricamento,
+            // con lo scroll-reveal restavano semitrasparenti in cima alla pagina
             <li
               key={item.title}
-              className="reveal"
-              style={{ "--i": index } as React.CSSProperties}
+              className="rounded-2xl border border-border bg-surface/80 p-6 transition-colors duration-300 hover:border-accent/40 motion-safe:animate-fade-up sm:p-7"
+              style={{ animationDelay: `${300 + index * 80}ms` }}
             >
               <p className="font-mono text-xs text-accent">0{index + 1}</p>
-              <p className="mt-3 font-medium tracking-tight text-foreground">{item.title}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted">{item.text}</p>
+              <p className="mt-3 text-lg font-medium tracking-tight text-foreground">{item.title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-pretty text-foreground/75">{item.text}</p>
             </li>
           ))}
         </ul>
