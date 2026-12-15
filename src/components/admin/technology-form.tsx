@@ -5,7 +5,17 @@ import { useState } from "react";
 import { saveTechnology } from "@/app/gestione-ar/_actions/technology-actions";
 import { CATEGORY_OPTIONS } from "@/lib/admin/options";
 import { slugify } from "@/lib/utils";
-import { CheckboxField, Field, FormMessage, inputClass, invalidProps, SubmitButton, useAdminForm } from "./form-ui";
+import {
+  CheckboxField,
+  Field,
+  FormActions,
+  FormMessage,
+  FormSection,
+  inputClass,
+  invalidProps,
+  SubmitButton,
+  useAdminForm,
+} from "./form-ui";
 
 export type TechnologyFormData = {
   id: string;
@@ -25,11 +35,12 @@ export function TechnologyForm({ technology }: { technology?: TechnologyFormData
       ref={formRef}
       action={formAction}
       onSubmit={onSubmit}
-      className="max-w-2xl space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      className="space-y-8"
     >
       {technology && <input type="hidden" name="id" value={technology.id} />}
       <FormMessage state={state} />
 
+      <FormSection title="Tecnologia" description="Compare in Chi sono e come filtro nella sezione Progetti.">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="name" label="Nome" error={errorOf("name")}>
           <input
@@ -87,9 +98,11 @@ export function TechnologyForm({ technology }: { technology?: TechnologyFormData
         defaultChecked={technology?.showInAbout ?? true}
       />
 
-      <div className="flex justify-end border-t border-border pt-5">
+      </FormSection>
+
+      <FormActions>
         <SubmitButton pending={pending}>{technology ? "Salva modifiche" : "Aggiungi tecnologia"}</SubmitButton>
-      </div>
+      </FormActions>
     </form>
   );
 }

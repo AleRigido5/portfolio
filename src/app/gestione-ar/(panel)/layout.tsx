@@ -19,10 +19,10 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   const newMessages = await prisma.contactMessage.count({ where: { status: "NEW" } });
 
   return (
-    <div className="relative min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
+    <div className="relative min-h-dvh bg-background lg:grid lg:grid-cols-[16rem_1fr]">
       <AdminSidebar email={user.email} newMessages={newMessages} />
-      <main id="main" className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-        {children}
+      <main id="main" className="min-w-0">
+        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">{children}</div>
       </main>
     </div>
   );
@@ -30,8 +30,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
 
 function PanelSkeleton() {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]" aria-busy="true">
-      <div className="h-14 border-b border-border bg-surface lg:h-dvh lg:border-r lg:border-b-0" />
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]" aria-busy="true">
+      <div className="h-16 border-b border-border bg-surface lg:h-dvh lg:border-r lg:border-b-0" />
       <div className="space-y-4 px-4 py-10 sm:px-6 lg:px-10">
         <div className="h-7 w-48 animate-pulse rounded-md bg-foreground/5" />
         <div className="h-40 animate-pulse rounded-2xl bg-foreground/5" />

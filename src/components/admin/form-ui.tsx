@@ -9,7 +9,7 @@ import { initialFormState, type FormState } from "@/lib/validations/admin-schema
 // =============================================================
 
 export const inputClass =
-  "block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,box-shadow] focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none aria-[invalid=true]:border-red-500";
+  "block w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted/60 transition-[border-color,box-shadow] hover:border-foreground/20 focus:border-accent focus:ring-[3px] focus:ring-accent/20 focus:outline-none aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/20";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -56,7 +56,7 @@ export function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">
+      <label htmlFor={id} className="mb-1.5 block text-[0.8rem] font-medium text-foreground">
         {label}
       </label>
       {children}
@@ -84,7 +84,7 @@ export function FormMessage({ state }: { state: FormState }) {
   return (
     <p
       role="status"
-      className={`rounded-lg border px-4 py-3 text-sm ${
+      className={`rounded-md border px-4 py-3 text-sm ${
         state.status === "success"
           ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
           : "border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-300"
@@ -100,7 +100,7 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+      className="inline-flex items-center justify-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background shadow-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
     >
       {pending && (
         <span
@@ -140,7 +140,7 @@ export function DeleteButton({
         <button
           key="confirm"
           type="submit"
-          className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700"
+          className="inline-flex items-center rounded-md bg-red-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-red-700"
         >
           Conferma eliminazione
         </button>
@@ -149,7 +149,7 @@ export function DeleteButton({
           key="ask"
           type="button"
           onClick={() => setConfirming(true)}
-          className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:border-red-500/50 hover:bg-red-500/10 dark:text-red-400"
+          className="inline-flex items-center rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-red-700 shadow-sm transition-colors hover:border-red-500/50 hover:bg-red-500/10 dark:text-red-400"
         >
           {label}
         </button>
@@ -170,7 +170,7 @@ export function TechnologyPicker({
 }) {
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-medium text-foreground">Tecnologie</legend>
+      <legend className="mb-2 text-[0.8rem] font-medium text-foreground">Tecnologie</legend>
       {technologies.length === 0 ? (
         <p className="text-sm text-muted">Nessuna tecnologia: creane una in Competenze.</p>
       ) : (
@@ -184,7 +184,7 @@ export function TechnologyPicker({
                 defaultChecked={selected.includes(tech.id)}
                 className="peer sr-only"
               />
-              <span className="inline-block rounded-full border border-border bg-background px-3 py-1 text-xs text-muted transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:text-accent-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-accent/50">
+              <span className="inline-block rounded-md border border-border bg-background px-2.5 py-1 text-xs text-muted transition-colors peer-checked:border-accent peer-checked:bg-accent/10 peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-accent/50">
                 {tech.name}
               </span>
             </label>
@@ -208,7 +208,7 @@ export function CheckboxField({
   hint?: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3">
+    <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-background p-3.5 transition-colors hover:border-foreground/20 has-[:checked]:border-accent/40 has-[:checked]:bg-accent/5">
       <input
         type="checkbox"
         name={name}
@@ -220,5 +220,39 @@ export function CheckboxField({
         {hint && <span className="block text-xs text-muted">{hint}</span>}
       </span>
     </label>
+  );
+}
+
+/**
+ * Sezione di un form in stile "impostazioni": titolo e descrizione a sinistra
+ * (da lg in su), campi in una scheda a destra.
+ */
+export function FormSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <fieldset className="grid gap-4 border-b border-border pb-8 last-of-type:border-b-0 lg:grid-cols-[15rem_1fr] lg:gap-10">
+      <legend className="sr-only">{title}</legend>
+      <div aria-hidden="true">
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+      </div>
+      <div className="space-y-5 rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6">{children}</div>
+    </fieldset>
+  );
+}
+
+/** Barra dei pulsanti in fondo al form, sempre visibile mentre si scorre */
+export function FormActions({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-3 border-t border-border bg-background/85 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      {children}
+    </div>
   );
 }

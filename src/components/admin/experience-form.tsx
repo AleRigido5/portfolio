@@ -7,7 +7,9 @@ import { EXPERIENCE_TYPE_OPTIONS } from "@/lib/admin/options";
 import { toMonthInput } from "@/lib/utils";
 import {
   Field,
+  FormActions,
   FormMessage,
+  FormSection,
   inputClass,
   invalidProps,
   SubmitButton,
@@ -41,11 +43,11 @@ export function ExperienceForm({
   const [current, setCurrent] = useState(experience ? experience.endDate === null : true);
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="space-y-6">
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="space-y-8">
       {experience && <input type="hidden" name="id" value={experience.id} />}
       <FormMessage state={state} />
 
-      <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <FormSection title="Informazioni" description="Ruolo, azienda e periodo. Sul sito compaiono solo le esperienze di tipo Lavoro.">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field id="type" label="Tipo" error={errorOf("type")}>
             <select {...invalidProps("type", errorOf("type"))} name="type" defaultValue={experience?.type ?? "WORK"} className={inputClass}>
@@ -86,7 +88,7 @@ export function ExperienceForm({
           </Field>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-3">
+        <label className="flex cursor-pointer items-center gap-3 rounded-md border border-border bg-background p-3.5 transition-colors has-[:checked]:border-accent/40 has-[:checked]:bg-accent/5">
           <input
             type="checkbox"
             name="current"
@@ -97,6 +99,9 @@ export function ExperienceForm({
           <span className="text-sm font-medium">In corso</span>
         </label>
 
+      </FormSection>
+
+      <FormSection title="Contenuto" description="Descrizione, risultati e tecnologie mostrati nella sezione Esperienze.">
         <Field id="description" label="Descrizione" error={errorOf("description")}>
           <textarea {...invalidProps("description", errorOf("description"))} name="description" rows={3} defaultValue={experience?.description ?? ""} className={inputClass} />
         </Field>
@@ -113,11 +118,11 @@ export function ExperienceForm({
         </Field>
 
         <TechnologyPicker technologies={technologies} selected={experience?.technologyIds ?? []} error={errorOf("technologies")} />
-      </div>
+      </FormSection>
 
-      <div className="flex justify-end">
+      <FormActions>
         <SubmitButton pending={pending}>{experience ? "Salva modifiche" : "Aggiungi esperienza"}</SubmitButton>
-      </div>
+      </FormActions>
     </form>
   );
 }

@@ -3,123 +3,157 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { logout } from "@/app/gestione-ar/_actions/auth-actions";
 import { ADMIN_PATH } from "@/lib/admin/config";
+import { Icon, type IconName } from "./icons";
 
-const NAV = [
-  { href: ADMIN_PATH, label: "Dashboard", icon: <path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" /> },
-  { href: `${ADMIN_PATH}/messaggi`, label: "Messaggi", icon: <path d="M3 7l9 6 9-6M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /> },
-  { href: `${ADMIN_PATH}/progetti`, label: "Progetti", icon: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /> },
-  { href: `${ADMIN_PATH}/competenze`, label: "Competenze", icon: <path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10" /> },
-  { href: `${ADMIN_PATH}/esperienze`, label: "Esperienze", icon: <path d="M4 7h16v12H4zM9 7V5h6v2M4 12h16" /> },
+const GROUPS: { label: string; items: { href: string; label: string; icon: IconName }[] }[] = [
+  {
+    label: "Generale",
+    items: [
+      { href: ADMIN_PATH, label: "Dashboard", icon: "dashboard" },
+      { href: `${ADMIN_PATH}/messaggi`, label: "Messaggi", icon: "inbox" },
+    ],
+  },
+  {
+    label: "Contenuti del sito",
+    items: [
+      { href: `${ADMIN_PATH}/progetti`, label: "Progetti", icon: "folder" },
+      { href: `${ADMIN_PATH}/competenze`, label: "Competenze", icon: "code" },
+      { href: `${ADMIN_PATH}/esperienze`, label: "Esperienze", icon: "briefcase" },
+    ],
+  },
 ];
+
+function Logo() {
+  return (
+    <Link href={ADMIN_PATH} className="flex items-center gap-3 rounded-md">
+      <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background">
+        <Image src="/brand/icona-chiara-512.png" alt="" width={28} height={28} className="size-6 object-contain dark:hidden" />
+        <Image src="/brand/icona-scura-512.png" alt="" width={28} height={28} className="hidden size-6 object-contain dark:block" />
+      </span>
+      <span className="leading-tight">
+        <span className="block text-sm font-semibold text-foreground">Pannello</span>
+        <span className="block text-xs text-muted">ar-webdev.it</span>
+      </span>
+    </Link>
+  );
+}
 
 export function AdminSidebar({ email, newMessages }: { email: string; newMessages: number }) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false); // menu su mobile
   const isActive = (href: string) =>
     href === ADMIN_PATH ? pathname === ADMIN_PATH : pathname.startsWith(href);
+  const initial = email.charAt(0).toUpperCase();
 
   return (
-    <aside className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
-      <div className="flex h-14 items-center justify-between px-4 lg:h-16 lg:px-5">
-        <Link 
-          href={ADMIN_PATH} 
-          className="flex items-center font-mono text-sm font-semibold"
-        >
-          <Image
-            src="/brand/icona-chiara-512.png"
-            alt="AR"
-            width={96}
-            height={32}
-            className="h-6 w-auto dark:hidden"
-          />
-          <Image
-            src="/brand/icona-scura-512.png"
-            alt="AR"
-            width={96}
-            height={32}
-            className="hidden h-6 w-auto dark:block"
-          />
-        </Link>
-        <div className="lg:hidden">
+    <aside className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
+      {/* Intestazione: logo (+ pulsante menu su mobile) */}
+      <div className="flex h-16 items-center justify-between px-4 lg:px-5">
+        <Logo />
+        <div className="flex items-center gap-1 lg:hidden">
           <ThemeToggle />
-        </div>
-      </div>
-
-      {/* Mobile: barra orizzontale scorrevole; desktop: colonna */}
-      <nav aria-label="Navigazione admin" className="overflow-x-auto px-2 pb-2 lg:flex-1 lg:px-3 lg:pb-0">
-        <ul className="flex gap-1 lg:flex-col">
-          {NAV.map((item) => {
-            const active = isActive(item.href);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors ${
-                    active
-                      ? "bg-accent/10 font-medium text-foreground"
-                      : "text-muted hover:bg-background hover:text-foreground"
-                  }`}
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`size-4 shrink-0 ${active ? "text-accent" : ""}`}
-                  >
-                    {item.icon}
-                  </svg>
-                  {item.label}
-                  {item.label === "Messaggi" && newMessages > 0 && (
-                    <span className="ml-auto rounded-full bg-accent px-1.5 py-0.5 text-[0.65rem] font-semibold text-accent-foreground">
-                      {newMessages}
-                      <span className="sr-only"> nuovi</span>
-                    </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {/* Piede della sidebar (solo desktop) */}
-      <div className="hidden border-t border-border p-4 lg:block">
-        <p className="truncate text-xs text-muted" title={email}>
-          {email}
-        </p>
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <Link href="/" className="text-xs font-medium text-muted transition-colors hover:text-foreground">
-            ↗ Vedi sito
-          </Link>
-          <ThemeToggle />
-        </div>
-        <form action={logout} className="mt-3">
           <button
-            type="submit"
-            className="w-full rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted transition-colors hover:bg-background hover:text-foreground"
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="admin-nav"
+            className="inline-flex size-10 items-center justify-center rounded-md text-muted transition-colors hover:bg-background hover:text-foreground"
           >
-            Esci
+            <Icon name={open ? "close" : "menu"} className="size-5" />
+            <span className="sr-only">{open ? "Chiudi il menu" : "Apri il menu"}</span>
           </button>
-        </form>
+        </div>
       </div>
 
-      {/* Esci su mobile */}
-      <form action={logout} className="absolute top-3 right-14 lg:hidden">
-        <button
-          type="submit"
-          className="rounded-lg px-2 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
-        >
-          Esci
-        </button>
-      </form>
+      {/* Navigazione: sempre visibile da lg, a comparsa su mobile */}
+      <div id="admin-nav" className={`${open ? "block" : "hidden"} border-t border-border lg:flex lg:flex-1 lg:flex-col lg:border-t-0`}>
+        <nav aria-label="Navigazione admin" className="space-y-6 px-3 py-4 lg:flex-1 lg:overflow-y-auto">
+          {GROUPS.map((group) => (
+            <div key={group.label}>
+              <p className="px-3 pb-2 text-[0.7rem] font-medium tracking-wider text-muted uppercase">{group.label}</p>
+              <ul className="space-y-0.5">
+                {group.items.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
+                          active
+                            ? "bg-background font-medium text-foreground shadow-sm ring-1 ring-border"
+                            : "text-muted hover:bg-background/60 hover:text-foreground"
+                        }`}
+                      >
+                        {active && (
+                          <span aria-hidden="true" className="absolute top-2 bottom-2 -left-3 w-0.5 rounded-full bg-accent" />
+                        )}
+                        <Icon name={item.icon} className={`size-4 ${active ? "text-accent" : ""}`} />
+                        {item.label}
+                        {item.icon === "inbox" && newMessages > 0 && (
+                          <span className="ml-auto rounded-md bg-accent px-1.5 py-0.5 text-[0.68rem] font-semibold text-accent-foreground tabular-nums">
+                            {newMessages}
+                            <span className="sr-only"> nuovi</span>
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+
+          <div>
+            <p className="px-3 pb-2 text-[0.7rem] font-medium tracking-wider text-muted uppercase">Sito</p>
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-background/60 hover:text-foreground"
+            >
+              <Icon name="globe" />
+              Apri il sito
+              <Icon name="external" className="ml-auto size-3.5" />
+              <span className="sr-only">(si apre in una nuova scheda)</span>
+            </a>
+          </div>
+        </nav>
+
+        {/* Utente collegato, tema ed uscita */}
+        <div className="border-t border-border p-3">
+          <div className="flex items-center gap-3 rounded-md px-2 py-2">
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs font-semibold text-accent-foreground"
+            >
+              {initial}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-foreground">Amministratore</p>
+              <p className="truncate text-xs text-muted" title={email}>{email}</p>
+            </div>
+            <div className="hidden lg:block">
+              <ThemeToggle />
+            </div>
+          </div>
+          <form action={logout} className="mt-1">
+            <button
+              type="submit"
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400"
+            >
+              <Icon name="logout" />
+              Esci
+            </button>
+          </form>
+        </div>
+      </div>
     </aside>
   );
 }

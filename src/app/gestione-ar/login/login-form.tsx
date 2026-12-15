@@ -12,7 +12,7 @@ export function LoginForm() {
       ref={formRef}
       action={formAction}
       onSubmit={onSubmit}
-      className="mt-8 space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-sm"
+      className="mt-8 space-y-5"
     >
       <FormMessage state={state} />
 

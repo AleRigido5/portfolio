@@ -8,7 +8,9 @@ import { slugify, toMonthInput } from "@/lib/utils";
 import {
   CheckboxField,
   Field,
+  FormActions,
   FormMessage,
+  FormSection,
   inputClass,
   invalidProps,
   SubmitButton,
@@ -51,7 +53,7 @@ export function ProjectForm({
       {project && <input type="hidden" name="id" value={project.id} />}
       <FormMessage state={state} />
 
-      <Section title="Contenuto">
+      <FormSection title="Contenuto" description="Titolo e testi mostrati nella sezione Progetti.">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field id="title" label="Titolo" error={errorOf("title")}>
             <input
@@ -97,9 +99,9 @@ export function ProjectForm({
             className={inputClass}
           />
         </Field>
-      </Section>
+      </FormSection>
 
-      <Section title="Copertina">
+      <FormSection title="Copertina" description="L'immagine principale del progetto, usata anche nella hero.">
         <div className="grid gap-5 sm:grid-cols-[1fr_14rem]">
           <div className="space-y-5">
             <Field
@@ -118,7 +120,7 @@ export function ProjectForm({
                   const file = e.target.files?.[0];
                   setPreview(file ? URL.createObjectURL(file) : null);
                 }}
-                className="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-accent/10 file:px-3 file:py-2 file:text-sm file:font-medium file:text-accent hover:file:bg-accent/20"
+                className="block w-full rounded-md border border-dashed border-border bg-background p-2 text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-foreground file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-background hover:border-foreground/30"
               />
             </Field>
             <Field id="coverAlt" label="Testo alternativo" error={errorOf("coverAlt")} hint="Descrive l'immagine a chi non la vede (accessibilità e SEO).">
@@ -133,7 +135,7 @@ export function ProjectForm({
             </Field>
           </div>
 
-          <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-border bg-background">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-border bg-background">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element -- anteprima locale (blob:) del file scelto
               <img src={preview} alt="" className="size-full object-cover" />
@@ -144,9 +146,9 @@ export function ProjectForm({
             )}
           </div>
         </div>
-      </Section>
+      </FormSection>
 
-      <Section title="Dettagli">
+      <FormSection title="Dettagli" description="Ruolo, link, data e tecnologie usate.">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field id="role" label="Ruolo" error={errorOf("role")}>
             <input {...invalidProps("role", errorOf("role"))} name="role" maxLength={120} defaultValue={project?.role ?? ""} placeholder="Full-stack developer" className={inputClass} />
@@ -169,27 +171,18 @@ export function ProjectForm({
         </div>
 
         <TechnologyPicker technologies={technologies} selected={project?.technologyIds ?? []} error={errorOf("technologies")} />
-      </Section>
+      </FormSection>
 
-      <Section title="Visibilità">
+      <FormSection title="Visibilità" description="Dove e come compare sul sito.">
         <div className="grid gap-4 sm:grid-cols-2">
           <CheckboxField name="published" label="Pubblicato" hint="Visibile sul sito." defaultChecked={project?.published ?? true} />
           <CheckboxField name="featured" label="In evidenza" hint="Mostrato per primo, con etichetta." defaultChecked={project?.featured} />
         </div>
-      </Section>
+      </FormSection>
 
-      <div className="flex justify-end border-t border-border pt-6">
+      <FormActions>
         <SubmitButton pending={pending}>{project ? "Salva modifiche" : "Crea progetto"}</SubmitButton>
-      </div>
+      </FormActions>
     </form>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
-      <legend className="px-1 text-sm font-semibold">{title}</legend>
-      {children}
-    </fieldset>
   );
 }

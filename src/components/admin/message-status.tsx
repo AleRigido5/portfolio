@@ -17,5 +17,9 @@ const TONES = {
 } as const;
 
 export function MessageStatusBadge({ status }: { status: keyof typeof STATUS_LABELS }) {
-  return <Badge tone={TONES[status]}>{STATUS_LABELS[status]}</Badge>;
+  return (
+    <Badge tone={TONES[status]} dot>
+      {STATUS_LABELS[status]}
+    </Badge>
+  );
 }
