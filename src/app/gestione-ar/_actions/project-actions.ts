@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { setFlash } from "@/lib/admin/flash";
 import { ADMIN_PATH } from "@/lib/admin/config";
 import { requireAdmin } from "@/lib/admin/session";
 import { deleteImage, saveImage, validateImage, type StoredImage } from "@/lib/admin/storage";
@@ -99,6 +100,7 @@ export async function saveProject(_prev: FormState, formData: FormData): Promise
 
   updateTag("projects"); // il sito pubblico mostra subito le modifiche
   revalidatePath(ADMIN_PATH, "layout"); // liste e contatori dell'admin aggiornati
+  await setFlash(id ? "Modifiche al progetto salvate." : "Progetto creato.");
   redirect(LIST_PATH);
 }
 
@@ -107,6 +109,7 @@ export async function toggleProjectPublished(id: string, published: boolean) {
   await prisma.project.update({ where: { id }, data: { published } });
   updateTag("projects");
   revalidatePath(ADMIN_PATH, "layout");
+  await setFlash(published ? "Progetto pubblicato sul sito." : "Progetto nascosto dal sito.", "info");
 }
 
 export async function deleteProject(id: string) {
@@ -118,5 +121,6 @@ export async function deleteProject(id: string) {
   }
   updateTag("projects");
   revalidatePath(ADMIN_PATH, "layout"); // liste e contatori dell'admin aggiornati
+  await setFlash("Progetto eliminato.", "danger");
   redirect(LIST_PATH);
 }

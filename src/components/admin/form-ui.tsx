@@ -1,8 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef } from "react";
+import { useFormStatus } from "react-dom";
 
 import { initialFormState, type FormState } from "@/lib/validations/admin-schemas";
+import { Icon, type IconName } from "./icons";
 
 // =============================================================
 //  Componenti e hook condivisi dai form dell'admin
@@ -114,47 +116,135 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
 }
 
 /**
- * Pulsante di eliminazione a due passaggi: il primo click chiede conferma,
- * il secondo invia. Niente window.confirm (blocca la pagina).
+ * Eliminazione con finestra di conferma (elemento <dialog> nativo: focus
+ * intrappolato, Esc per chiudere, accessibile). Niente window.confirm.
  */
 export function DeleteButton({
   action,
   label = "Elimina",
+  title = "Confermi l'eliminazione?",
+  description = "L'operazione è definitiva e non può essere annullata.",
 }: {
   action: () => Promise<void>;
   label?: string;
+  title?: string;
+  description?: string;
 }) {
-  const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    if (!confirming) return;
-    const timer = setTimeout(() => setConfirming(false), 4000); // annulla da solo
-    return () => clearTimeout(timer);
-  }, [confirming]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   return (
+    <>
+      <button
+        type="button"
+        onClick={() => dialogRef.current?.showModal()}
+        className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-red-700 shadow-sm transition-colors hover:border-red-500/50 hover:bg-red-500/10 dark:text-red-400"
+      >
+        <Icon name="trash" className="size-4" />
+        {label}
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        // Click sullo sfondo: chiude
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
+      >
+        <div className="p-6">
+          <span className="flex size-10 items-center justify-center rounded-full bg-red-500/10 text-red-600 dark:text-red-400">
+            <Icon name="warning" className="size-5" />
+          </span>
+          <h2 id={titleId} className="mt-4 text-base font-semibold">{title}</h2>
+          <p className="mt-1.5 text-sm text-muted">{description}</p>
+        </div>
+        <form action={action} className="flex justify-end gap-2 border-t border-border bg-background/50 px-6 py-4">
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            className="rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-background"
+          >
+            Annulla
+          </button>
+          <ConfirmDeleteSubmit label={label} />
+        </form>
+      </dialog>
+    </>
+  );
+}
+
+function ConfirmDeleteSubmit({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="inline-flex items-center gap-2 rounded-md bg-red-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-red-700 disabled:cursor-wait disabled:opacity-70"
+    >
+      {pending && <Spinner />}
+      {pending ? "Eliminazione…" : label}
+    </button>
+  );
+}
+
+function Spinner() {
+  return <span aria-hidden="true" className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />;
+}
+
+/**
+ * Pulsante che invia una Server Action (es. Pubblica, Archivia) e mostra
+ * uno spinner mentre aspetta la risposta.
+ */
+export function ActionButton({
+  action,
+  icon,
+  label,
+  title,
+  variant = "secondary",
+  className = "",
+}: {
+  action: () => Promise<void>;
+  icon?: IconName;
+  label: string;
+  title?: string;
+  variant?: "secondary" | "ghost";
+  className?: string;
+}) {
+  return (
     <form action={action}>
-      {/* key diverse: React crea un nuovo elemento invece di trasformare quello cliccato.
-          Senza, il primo click (type="button" → "submit") invierebbe già il form */}
-      {confirming ? (
-        <button
-          key="confirm"
-          type="submit"
-          className="inline-flex items-center rounded-md bg-red-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-red-700"
-        >
-          Conferma eliminazione
-        </button>
-      ) : (
-        <button
-          key="ask"
-          type="button"
-          onClick={() => setConfirming(true)}
-          className="inline-flex items-center rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-red-700 shadow-sm transition-colors hover:border-red-500/50 hover:bg-red-500/10 dark:text-red-400"
-        >
-          {label}
-        </button>
-      )}
+      <ActionButtonInner icon={icon} label={label} title={title} variant={variant} className={className} />
     </form>
+  );
+}
+
+function ActionButtonInner({
+  icon,
+  label,
+  title,
+  variant,
+  className,
+}: {
+  icon?: IconName;
+  label: string;
+  title?: string;
+  variant: "secondary" | "ghost";
+  className: string;
+}) {
+  const { pending } = useFormStatus();
+  const styles = {
+    secondary: "border border-border bg-surface text-muted shadow-sm hover:text-foreground",
+    ghost: "text-muted hover:bg-background hover:text-foreground",
+  };
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      title={title}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors disabled:cursor-wait disabled:opacity-60 ${styles[variant]} ${className}`}
+    >
+      {pending ? <Spinner /> : icon && <Icon name={icon} className="size-3.5" />}
+      {label}
+    </button>
   );
 }
 

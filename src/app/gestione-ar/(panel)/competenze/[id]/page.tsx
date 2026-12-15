@@ -24,7 +24,12 @@ export default async function EditTechnologyPage({ params }: { params: Promise<{
   return (
     <>
       <PageHeader title={technology.name} back={{ href: `${ADMIN_PATH}/competenze`, label: "Competenze" }}>
-        <DeleteButton action={deleteTechnology.bind(null, technology.id)} label="Elimina tecnologia" />
+        <DeleteButton
+          action={deleteTechnology.bind(null, technology.id)}
+          label="Elimina tecnologia"
+          title={`Eliminare «${technology.name}»?`}
+          description="Verrà scollegata da tutti i progetti e le esperienze che la usano. L'operazione è definitiva."
+        />
       </PageHeader>
       <TechnologyForm technology={technology} />
     </>

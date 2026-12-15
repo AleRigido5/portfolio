@@ -33,7 +33,12 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
   return (
     <>
       <PageHeader title={project.title} back={{ href: `${ADMIN_PATH}/progetti`, label: "Progetti" }}>
-        <DeleteButton action={deleteProject.bind(null, project.id)} label="Elimina progetto" />
+        <DeleteButton
+          action={deleteProject.bind(null, project.id)}
+          label="Elimina progetto"
+          title={`Eliminare «${project.title}»?`}
+          description="Il progetto e la sua immagine di copertina verranno rimossi dal sito. L'operazione è definitiva."
+        />
       </PageHeader>
       <ProjectForm
         project={{

@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { setFlash } from "@/lib/admin/flash";
 import { ADMIN_PATH } from "@/lib/admin/config";
 import { requireAdmin } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
@@ -52,6 +53,7 @@ export async function saveExperience(_prev: FormState, formData: FormData): Prom
 
   updateTag("experiences");
   revalidatePath(ADMIN_PATH, "layout"); // liste e contatori dell'admin aggiornati
+  await setFlash(id ? "Esperienza aggiornata." : "Esperienza aggiunta.");
   redirect(LIST_PATH);
 }
 
@@ -60,5 +62,6 @@ export async function deleteExperience(id: string) {
   await prisma.experience.deleteMany({ where: { id } }); // nessun errore se già eliminata
   updateTag("experiences");
   revalidatePath(ADMIN_PATH, "layout"); // liste e contatori dell'admin aggiornati
+  await setFlash("Esperienza eliminata.", "danger");
   redirect(LIST_PATH);
 }

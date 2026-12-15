@@ -34,7 +34,12 @@ export default async function EditExperiencePage({ params }: { params: Promise<{
   return (
     <>
       <PageHeader title={experience.role} back={{ href: `${ADMIN_PATH}/esperienze`, label: "Esperienze" }}>
-        <DeleteButton action={deleteExperience.bind(null, experience.id)} label="Elimina esperienza" />
+        <DeleteButton
+          action={deleteExperience.bind(null, experience.id)}
+          label="Elimina esperienza"
+          title={`Eliminare «${experience.role}»?`}
+          description="La voce verrà rimossa dalla timeline del sito. L'operazione è definitiva."
+        />
       </PageHeader>
       <ExperienceForm
         experience={{

@@ -100,7 +100,12 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
               ))}
             </ul>
             <div className="mt-2 border-t border-border px-1 pt-3 pb-1">
-              <DeleteButton action={deleteMessage.bind(null, message.id)} label="Elimina messaggio" />
+              <DeleteButton
+                action={deleteMessage.bind(null, message.id)}
+                label="Elimina messaggio"
+                title="Eliminare questo messaggio?"
+                description={`Il messaggio di ${message.name} verrà cancellato definitivamente.`}
+              />
             </div>
           </Panel>
         </aside>

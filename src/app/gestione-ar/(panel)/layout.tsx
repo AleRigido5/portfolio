@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 
 import { AdminSidebar } from "@/components/admin/sidebar";
+import { Toaster } from "@/components/admin/toaster";
+import { readFlash } from "@/lib/admin/flash";
 import { requireAdmin } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 
@@ -16,7 +18,10 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
 
 async function AdminShell({ children }: { children: React.ReactNode }) {
   const user = await requireAdmin();
-  const newMessages = await prisma.contactMessage.count({ where: { status: "NEW" } });
+  const [newMessages, flash] = await Promise.all([
+    prisma.contactMessage.count({ where: { status: "NEW" } }),
+    readFlash(),
+  ]);
 
   return (
     <div className="relative min-h-dvh bg-background lg:grid lg:grid-cols-[16rem_1fr]">
@@ -24,6 +29,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
       <main id="main" className="min-w-0">
         <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">{children}</div>
       </main>
+      <Toaster flash={flash} />
     </div>
   );
 }

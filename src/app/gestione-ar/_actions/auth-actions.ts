@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { setFlash } from "@/lib/admin/flash";
 import {
   ADMIN_LOGIN_PATH,
   ADMIN_PATH,
@@ -63,6 +64,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   await createSession(user.id);
   await prisma.adminUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
 
+  await setFlash("Accesso effettuato. Bentornato!");
   redirect(ADMIN_PATH);
 }
 

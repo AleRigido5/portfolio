@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { setFlash } from "@/lib/admin/flash";
 import { ADMIN_PATH } from "@/lib/admin/config";
 import { requireAdmin } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
@@ -56,6 +57,7 @@ export async function saveTechnology(_prev: FormState, formData: FormData): Prom
 
   refreshPublicSite();
   revalidatePath(ADMIN_PATH, "layout"); // liste e contatori dell'admin aggiornati
+  await setFlash(id ? "Tecnologia aggiornata." : "Tecnologia aggiunta.");
   redirect(LIST_PATH);
 }
 
@@ -65,5 +67,6 @@ export async function deleteTechnology(id: string) {
   await prisma.technology.deleteMany({ where: { id } }); // deleteMany: nessun errore se già eliminata
   refreshPublicSite();
   revalidatePath(ADMIN_PATH, "layout"); // liste e contatori dell'admin aggiornati
+  await setFlash("Tecnologia eliminata.", "danger");
   redirect(LIST_PATH);
 }
