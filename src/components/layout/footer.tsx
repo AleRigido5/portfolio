@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 
 import Link from "next/link";
+import Script from "next/script";
 
 import { siteConfig } from "@/lib/site";
 
@@ -27,11 +28,13 @@ const legalLinks = [
 export function Footer() {
   return (
     <footer className="mt-auto">
-      {/* Script ufficiale di iubenda (lo stesso del codice di integrazione).
-          React 19 lo inserisce nell'HTML della pagina, lo carica una sola volta
-          e in modo asincrono: non rallenta il sito. È lui che trasforma i link
-          con la classe "iubenda-embed" e che lo scanner di iubenda cerca. */}
-      <script src="https://cdn.iubenda.com/iubenda.js" async />
+      {/* Script ufficiale di iubenda: trasforma i link con la classe "iubenda-embed"
+          (qui nel footer e nel consenso del form) aggiungendo i suoi elementi.
+          Va caricato DOPO l'idratazione di React: se modifica l'HTML prima,
+          React trova un DOM diverso da quello del server ed esce l'errore
+          "Hydration failed". afterInteractive lo carica appena la pagina è
+          interattiva, una sola volta e senza bloccare il rendering. */}
+      <Script id="iubenda" src="https://cdn.iubenda.com/iubenda.js" strategy="afterInteractive" />
 
       <div className="mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
         {/* Parte alta: firma e navigazione */}
