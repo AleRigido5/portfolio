@@ -32,9 +32,10 @@ export function Footer() {
           (qui nel footer e nel consenso del form) aggiungendo i suoi elementi.
           Va caricato DOPO l'idratazione di React: se modifica l'HTML prima,
           React trova un DOM diverso da quello del server ed esce l'errore
-          "Hydration failed". afterInteractive lo carica appena la pagina è
-          interattiva, una sola volta e senza bloccare il rendering. */}
-      <Script id="iubenda" src="https://cdn.iubenda.com/iubenda.js" strategy="afterInteractive" />
+          "Hydration failed". lazyOnload lo carica quando il browser è libero,
+          a idratazione finita, una sola volta e senza rallentare la pagina.
+          (afterInteractive non basta: può partire a idratazione ancora in corso) */}
+      <Script id="iubenda" src="https://cdn.iubenda.com/iubenda.js" strategy="lazyOnload" />
 
       <div className="mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
         {/* Parte alta: firma e navigazione */}
