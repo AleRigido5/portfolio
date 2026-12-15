@@ -86,6 +86,28 @@
     transform: translateY(2.5rem) scale(0.98);
   }
 }
+/* Navbar: di base ha sfondo sfocato e bordo (anche con "riduci movimento"
+   o nei browser senza scroll-driven animations). Dove sono supportate,
+   in cima alla pagina è trasparente e diventa piena nei primi 80px di scroll. */
+.nav-bar {
+  background-color: color-mix(in oklab, var(--background) 80%, transparent);
+  border-color: var(--border);
+  backdrop-filter: blur(16px);
+}
+
+@keyframes nav-solid {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+    backdrop-filter: blur(0);
+  }
+  to {
+    background-color: color-mix(in oklab, var(--background) 80%, transparent);
+    border-color: var(--border);
+    backdrop-filter: blur(16px);
+  }
+}
+
 @keyframes grow-x {
   from { scale: 0 1; }
   to { scale: 1 1; }
@@ -115,6 +137,12 @@
       .scroll-progress {
         animation: grow-x linear both;
         animation-timeline: scroll(root);
+      }
+
+      .nav-bar {
+        animation: nav-solid linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 80px;
       }
 
       /* Linea della timeline che si "disegna" scorrendo */

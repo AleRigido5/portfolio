@@ -34,7 +34,8 @@ export async function Hero() {
   const second = withCover.find((p) => p !== main);
 
   return (
-    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
+    <section aria-labelledby="hero-title" className="relative isolate -mt-[4.5rem] overflow-hidden pt-[4.5rem]">
+      {/* -mt/pt: la hero passa sotto la navbar trasparente, così il bagliore parte dal bordo superiore */}
       {/* Bagliore del brand, statico: gradienti radiali (niente blur) → costo minimo */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <div className="absolute -top-[22rem] left-1/2 h-[46rem] w-[70rem] -translate-x-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_24%,transparent),transparent)]" />
